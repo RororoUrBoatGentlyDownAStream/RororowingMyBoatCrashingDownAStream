@@ -1,0 +1,928 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Blub | AR Product Viewer</title>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Blub - DVE Assignment 2 by Rozenn Heng">
+
+    <link rel="stylesheet" href="./styles.css">
+
+    <style>
+
+        /* =================================
+           GENERAL WEBSITE STYLING
+        ================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Trebuchet MS', Arial, sans-serif;
+            color: #164b66;
+            background: linear-gradient(
+                180deg,
+                #dff8ff 0%,
+                #b9edfa 45%,
+                #e7fbff 100%
+            );
+            min-height: 100vh;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        /* =================================
+           HEADER
+        ================================= */
+
+        header {
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 34px;
+            font-weight: 900;
+            color: #087fa9;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: #ff9eae;
+        }
+
+        .assignment {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            color: #1684a5;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(33, 133, 165, 0.12);
+        }
+
+        /* =================================
+           INTRODUCTION
+        ================================= */
+
+        .intro {
+            text-align: center;
+            padding: 20px 15px 25px;
+        }
+
+        .intro h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            margin: 0;
+            color: #087fa9;
+        }
+
+        .intro p {
+            color: #56869a;
+            font-size: 15px;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .student-name {
+            display: inline-block;
+            margin-top: 10px;
+            background: #ffffff;
+            padding: 9px 20px;
+            border-radius: 25px;
+            font-size: 13px;
+            color: #348da8;
+            font-weight: bold;
+        }
+
+        /* =================================
+           MAIN CONTENT
+        ================================= */
+
+        .main-container {
+            max-width: 1250px;
+            margin: auto;
+            padding: 10px 25px 45px;
+        }
+
+        .viewer-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 290px;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        /* =================================
+           3D VIEWER
+        ================================= */
+
+        .viewer-card {
+            background: white;
+            border-radius: 28px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(35, 132, 163, 0.15);
+            min-width: 0;
+        }
+
+        .viewer-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px 15px;
+            gap: 10px;
+        }
+
+        .viewer-heading h2 {
+            font-size: 19px;
+            margin: 0;
+            color: #087fa9;
+        }
+
+        .live-label {
+            background: #e2f9f3;
+            color: #39a88c;
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        model-viewer {
+            width: 100%;
+            height: 520px;
+            background: linear-gradient(
+                180deg,
+                #e7faff,
+                #c7f1fa
+            );
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        /* =================================
+           HOTSPOTS
+        ================================= */
+
+        .hotspot {
+            display: block;
+            border: 2px solid white;
+            border-radius: 25px;
+            background: #ffffff;
+            color: #087fa9;
+            padding: 9px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(0, 100, 140, 0.2);
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .hotspot:hover {
+            background: #45c6e8;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* =================================
+           CONTROL PANEL
+        ================================= */
+
+        .control-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
+        }
+
+        .control-card {
+            background: white;
+            border-radius: 23px;
+            padding: 20px;
+            box-shadow: 0 8px 22px rgba(35, 132, 163, 0.12);
+        }
+
+        .control-card h3 {
+            color: #087fa9;
+            font-size: 17px;
+            margin: 0 0 15px;
+        }
+
+        .control-card p {
+            color: #83a7b5;
+            font-size: 12px;
+            margin-top: -8px;
+            margin-bottom: 14px;
+        }
+
+        /* =================================
+           BUTTONS
+        ================================= */
+
+        .control-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 14px;
+            background: #e5f8fd;
+            color: #187f9e;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .control-button:hover {
+            background: #b9edfa;
+            transform: translateY(-2px);
+        }
+
+        .pause-button {
+            background: #ffedf0;
+            color: #db8194;
+        }
+
+        .pause-button:hover {
+            background: #ffdae2;
+        }
+
+        /* =================================
+           COLOUR VARIANTS
+        ================================= */
+
+        .variant-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .variant-button {
+            border: 2px solid transparent;
+            padding: 10px 4px;
+            border-radius: 13px;
+            background: #f0faff;
+            color: #43879e;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .variant-button:hover {
+            border-color: #74cde4;
+        }
+
+        .gold-dot {
+            color: #d5a42d;
+        }
+
+        .blue-dot {
+            color: #4198df;
+        }
+
+        .pink-dot {
+            color: #f08da9;
+        }
+
+        /* =================================
+           CAMERA POSITIONS
+        ================================= */
+
+        .camera-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 7px;
+        }
+
+        .camera-button {
+            background: #f0faff;
+            color: #398ba5;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 3px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .camera-button:hover {
+            background: #b9edfa;
+        }
+
+        /* =================================
+           BUBBLE DECORATIONS
+        ================================= */
+
+        .bubble {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.4);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .bubble.one {
+            width: 65px;
+            height: 65px;
+            top: 30%;
+            left: 3%;
+        }
+
+        .bubble.two {
+            width: 35px;
+            height: 35px;
+            top: 65%;
+            right: 4%;
+        }
+
+        .bubble.three {
+            width: 90px;
+            height: 90px;
+            bottom: 5%;
+            left: 8%;
+        }
+
+        .bubble.four {
+            width: 25px;
+            height: 25px;
+            top: 15%;
+            right: 12%;
+        }
+
+        /* =================================
+           MOBILE RESPONSIVENESS
+        ================================= */
+
+        @media (max-width: 850px) {
+
+            .viewer-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            model-viewer {
+                height: 450px;
+            }
+
+        }
+
+        @media (max-width: 550px) {
+
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .control-panel {
+                grid-template-columns: 1fr;
+            }
+
+            model-viewer {
+                height: 380px;
+            }
+
+            .main-container {
+                padding: 10px 12px 30px;
+            }
+
+            .intro h1 {
+                font-size: 32px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- BACKGROUND BUBBLES -->
+
+<div class="bubble one"></div>
+<div class="bubble two"></div>
+<div class="bubble three"></div>
+<div class="bubble four"></div>
+
+
+<!-- HEADER -->
+
+<header>
+
+    <div class="logo">
+        BLUB<span>●</span>
+    </div>
+
+    <div class="assignment">
+        DVE ASSIGNMENT 2
+    </div>
+
+</header>
+
+
+<!-- INTRODUCTION -->
+
+<section class="intro">
+
+    <h1>Meet Blub! 🫧</h1>
+
+    <p>
+        Dive into a closer look at my product.
+        Explore, interact and discover Blub in 3D!
+    </p>
+
+    <div class="student-name">
+        Designed by Rozenn Heng
+    </div>
+
+</section>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main-container">
+
+    <div class="viewer-layout">
+
+
+        <!-- 3D MODEL VIEWER -->
+
+        <section class="viewer-card">
+
+            <div class="viewer-heading">
+
+                <h2>🌊 Explore Blub</h2>
+
+                <div class="live-label">
+                    3D INTERACTIVE VIEW
+                </div>
+
+            </div>
+
+
+            <model-viewer
+                src="A2 simpler animations.glb"
+                ar
+                ar-modes="scene-viewer webxr quick-look"
+                camera-controls
+                tone-mapping="neutral"
+                poster="poster.png"
+                shadow-intensity="1"
+                camera-orbit="69.05deg 70.94deg 0.8m"
+                field-of-view="30deg"
+                id="gear">
+
+
+                <!-- PROGRESS BAR -->
+
+                <div class="progress-bar hide" slot="progress-bar">
+                    <div class="update-bar"></div>
+                </div>
+
+
+                <!-- AR BUTTON -->
+
+                <button slot="ar-button" id="ar-button">
+                    View in your space
+                </button>
+
+
+                <div id="ar-prompt">
+                    <img src="ar_hand_prompt.png">
+                </div>
+
+
+                <!-- HOTSPOTS -->
+
+                <button
+                    class="hotspot"
+                    slot="hotspot-tissue"
+                    data-position="0.15m 0.05m -0.05m"
+                    data-normal="0m 1m 0m">
+
+                    Tissue Holder
+
+                </button>
+
+
+                <button
+                    class="hotspot"
+                    slot="hotspot-tray"
+                    data-position="0.1m 0.13m 0m"
+                    data-normal="0m 1m 0m">
+
+                    Tray
+
+                </button>
+
+
+                <button
+                    class="hotspot"
+                    slot="hotspot-divider"
+                    data-position="0.05m 0.1m -0.15m"
+                    data-normal="0m 1m 0m">
+
+                    Divider
+
+                </button>
+
+
+            </model-viewer>
+
+        </section>
+
+
+        <!-- INTERACTION PANEL -->
+
+        <aside class="control-panel">
+
+
+            <!-- ANIMATION CONTROLS -->
+
+            <section class="control-card">
+
+                <h3>🫧 Animations</h3>
+
+                <p>Bring Blub to life!</p>
+
+                <button
+                    class="control-button"
+                    id="topTrayBtn"
+                    onclick="Btn01()">
+
+                    ▶ Play Top Tray
+
+                </button>
+
+
+                <button
+                    class="control-button"
+                    id="bottomTrayBtn"
+                    onclick="Btn02()">
+
+                    ▶ Play Bottom Tray
+
+                </button>
+
+
+                <button
+                    class="control-button"
+                    id="dividerBtn"
+                    onclick="Btn03()">
+
+                    ▶ Play Divider
+
+                </button>
+
+
+                <button
+                    class="control-button pause-button"
+                    id="pauseBtn"
+                    onclick="pauseAnimation()">
+
+                    ❚❚ Pause Animation
+
+                </button>
+
+            </section>
+
+
+            <!-- VARIANT CONTROLS -->
+
+            <section class="control-card">
+
+                <h3>🎨 Colour Variants</h3>
+
+                <p>Choose your favourite Blub colour.</p>
+
+                <div class="variant-buttons">
+
+                    <button
+                        class="variant-button"
+                        onclick="VBtn01()">
+
+                        <span class="gold-dot">●</span>
+                        Gold
+
+                    </button>
+
+
+                    <button
+                        class="variant-button"
+                        onclick="VBtn02()">
+
+                        <span class="blue-dot">●</span>
+                        Blue
+
+                    </button>
+
+
+                    <button
+                        class="variant-button"
+                        onclick="VBtn03()">
+
+                        <span class="pink-dot">●</span>
+                        Pink
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+            <!-- CAMERA CONTROLS -->
+
+            <section class="control-card">
+
+                <h3>📷 Camera Views</h3>
+
+                <p>View Blub from different angles.</p>
+
+                <div class="camera-buttons">
+
+                    <button
+                        class="camera-button"
+                        onclick="setOrbit('120deg 63.88deg 0.4813m')">
+
+                        Isometric
+
+                    </button>
+
+
+                    <button
+                        class="camera-button"
+                        onclick="setOrbit('94.53deg 89.4deg 0.4511m')">
+
+                        Front
+
+                    </button>
+
+
+                    <button
+                        class="camera-button"
+                        onclick="setOrbit('90.47deg 0.0000573deg 0.4055m')">
+
+                        Top
+
+                    </button>
+
+                </div>
+
+            </section>
+
+
+        </aside>
+
+    </div>
+
+</main>
+
+
+<!-- ANIMATION FUNCTIONS -->
+
+<script>
+
+function Btn01() {
+
+    let gear = document.getElementById('gear');
+
+    gear.pause();
+    gear.animationName = "Top Tray";
+    gear.play();
+
+}
+
+
+function Btn02() {
+
+    let gear = document.getElementById('gear');
+
+    gear.pause();
+    gear.animationName = "Bottom_Tray";
+    gear.play();
+
+}
+
+
+function Btn03() {
+
+    let gear = document.getElementById('gear');
+
+    gear.pause();
+    gear.animationName = "Divider";
+    gear.play();
+
+}
+
+
+function pauseAnimation() {
+
+    document.getElementById('gear').pause();
+
+}
+
+</script>
+
+
+<!-- CAMERA FUNCTION -->
+
+<script>
+
+function setOrbit(orbit) {
+
+    document.getElementById('gear').cameraOrbit = orbit;
+
+}
+
+</script>
+
+
+<!-- VARIANT FUNCTIONS -->
+
+<script>
+
+function VBtn01() {
+
+    document.getElementById('gear').variantName = "Pink";
+
+}
+
+
+function VBtn02() {
+
+    document.getElementById('gear').variantName = "Blue";
+
+}
+
+
+function VBtn03() {
+
+    document.getElementById('gear').variantName = "Gold";
+
+}
+
+</script>
+
+
+<!-- EXISTING SCRIPT -->
+
+<script src="script.js"></script>
+
+
+<!-- LOAD MODEL VIEWER -->
+
+<script
+    type="module"
+    src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js">
+</script>
+
+
+</body>
+</html>
+
+// Handles loading the events for <model-viewer>'s slotted progress bar
+const onProgress = (event) => {
+  const progressBar = event.target.querySelector('.progress-bar');
+  const updatingBar = event.target.querySelector('.update-bar');
+  updatingBar.style.width = `${event.detail.totalProgress * 100}%`;
+  if (event.detail.totalProgress === 1) {
+    progressBar.classList.add('hide');
+    event.target.removeEventListener('progress', onProgress);
+  } else {
+    progressBar.classList.remove('hide');
+  }
+};
+document.querySelector('model-viewer').addEventListener('progress', onProgress);
+<model-viewer src="A2 simpler animations.glb" ar ar-modes="scene-viewer webxr quick-look" camera-controls tone-mapping="neutral" poster="poster.png" shadow-intensity="1" camera-orbit="69.05deg 70.94deg 0.4567m" field-of-view="30deg">
+    <div class="progress-bar hide" slot="progress-bar">
+        <div class="update-bar"></div>
+    </div>
+    <button slot="ar-button" id="ar-button">
+        View in your space
+    </button>
+    <div id="ar-prompt">
+        <img src="https://modelviewer.dev/shared-assets/icons/hand.png">
+    </div>
+</model-viewer>
+
+:not(:defined) > * {
+  display: none;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+model-viewer {
+  width: 100%;
+  height: 90%;
+  background-color: #ffffff;
+}
+
+
+.progress-bar {
+  display: block;
+  width: 33%;
+  height: 10%;
+  max-height: 2%;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  border-radius: 25px;
+  box-shadow: 0px 3px 10px 3px rgba(0, 0, 0, 0.5), 0px 0px 5px 1px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.progress-bar.hide {
+  visibility: hidden;
+  transition: visibility 0.3s;
+}
+
+.update-bar {
+  background-color: rgba(255, 255, 255, 0.9);
+  width: 0%;
+  height: 100%;
+  border-radius: 25px;
+  float: left;
+  transition: width 0.3s;
+}
+
+#ar-button {
+  background-image: url(ar_icon.png);
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+  background-position: 12px 50%;
+  background-color: #fff;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  bottom: 16px;
+  padding: 0px 16px 0px 40px;
+  font-family: Roboto Regular, Helvetica Neue, sans-serif;
+  font-size: 14px;
+  color:#4285f4;
+  height: 36px;
+  line-height: 36px;
+  border-radius: 18px;
+  border: 1px solid #DADCE0;
+}
+
+#ar-button:active {
+  background-color: #E8EAED;
+}
+
+#ar-button:focus {
+  outline: none;
+}
+
+#ar-button:focus-visible {
+  outline: 1px solid #4285f4;
+}
+
+@keyframes circle {
+  from { transform: translateX(-50%) rotate(0deg) translateX(50px) rotate(0deg); }
+  to   { transform: translateX(-50%) rotate(360deg) translateX(50px) rotate(-360deg); }
+}
+
+@keyframes elongate {
+  from { transform: translateX(100px); }
+  to   { transform: translateX(-100px); }
+}
+
+model-viewer > #ar-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  animation: elongate 2s infinite ease-in-out alternate;
+  display: none;
+}
+
+model-viewer[ar-status="session-started"] > #ar-prompt {
+  display: block;
+}
+
+model-viewer > #ar-prompt > img {
+  animation: circle 4s linear infinite;
+}
